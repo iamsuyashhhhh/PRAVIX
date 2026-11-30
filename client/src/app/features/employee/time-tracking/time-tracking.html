@@ -1,0 +1,143 @@
+
+<div class="time-tracking-page">
+  <div class="page-header">
+    <div>
+      <h1>Time Tracking</h1>
+      <p>Track your working hours and manage your work sessions.</p>
+    </div>
+      <button class="refresh-btn" (click)="loadCurrentTimer()" [disabled]="loading || actionLoading">
+        ↻ Refresh
+      </button>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="loading" class="loading-card">
+    Loading your time tracking information...
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <section class="timer-card" [ngClass]="'timer-' + timerStatus">
+      <div class="timer-top">
+        <div>
+          <span class="section-label">CURRENT WORK SESSION</span>
+          <h2>{{ currentTimer ? currentTaskName : 'Ready to get started?' }}</h2>
+          <p>{{ currentTimer ? currentProjectName : 'Select a task below to start tracking your time.' }}</p>
+        </div>
+
+        <span class="timer-status" [ngClass]="'status-' + timerStatus">
+          {{ timerStatus | titlecase }}
+        </span>
+      </div>
+
+      <div class="timer-display">
+        {{ formattedTime }}
+      </div>
+
+      <p class="timer-caption">Hours : Minutes : Seconds</p>
+
+      <div *ngIf="currentTimer" class="session-details">
+        <div>
+          <span>Started At</span>
+          <strong>{{ currentTimer.startedAt | date:'mediumTime' }}</strong>
+        </div>
+        <div>
+          <span>Task</span>
+          <strong>{{ currentTaskName }}</strong>
+        </div>
+        <div>
+          <span>Project</span>
+          <strong>{{ currentProjectName }}</strong>
+        </div>
+      </div>
+
+      <div *ngIf="!currentTimer" class="task-selector">
+        <label for="taskSelect">Select a task</label>
+        <select id="taskSelect" [(ngModel)]="selectedTaskId">
+          <option value="">Choose an assigned task</option>
+          <option *ngFor="let task of availableTasks" [value]="task._id">
+            {{ task.taskId }} - {{ task.title }}
+          </option>
+        </select>
+
+        <p *ngIf="availableTasks.length === 0" class="helper-text">
+          You don't have any available tasks to track.
+        </p>
+      </div>
+
+      <div class="timer-actions">
+        <button
+          *ngIf="!currentTimer"
+          class="action-btn start-btn"
+          [disabled]="!selectedTaskId || actionLoading"
+          (click)="startTimer()">
+          {{ actionLoading ? 'Starting...' : '▶ Start Timer' }}
+        </button>
+
+        <ng-container *ngIf="currentTimer?.status === 'running'">
+          <button
+            class="action-btn pause-btn"
+            [disabled]="actionLoading"
+            (click)="pauseTimer()">
+            {{ actionLoading ? 'Please wait...' : 'Ⅱ Pause' }}
+          </button>
+
+          <button
+            class="action-btn stop-btn"
+            [disabled]="actionLoading"
+            (click)="stopTimer()">
+            ■ Stop Session
+          </button>
+        </ng-container>
+
+        <ng-container *ngIf="currentTimer?.status === 'paused'">
+          <button
+            class="action-btn resume-btn"
+            [disabled]="actionLoading"
+            (click)="resumeTimer()">
+            {{ actionLoading ? 'Please wait...' : '▶ Resume' }}
+          </button>
+
+          <button
+            class="action-btn stop-btn"
+            [disabled]="actionLoading"
+            (click)="stopTimer()">
+            ■ Stop Session
+          </button>
+        </ng-container>
+      </div>
+    </section>
+
+    <section class="session-summary">
+      <div class="summary-card">
+        <div class="summary-icon tracked-icon">◷</div>
+        <div>
+          <span>Current Session</span>
+          <strong>{{ formattedTime }}</strong>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon saved-icon">✓</div>
+        <div>
+          <span>Last Saved Session</span>
+          <strong>{{ formattedLastSession }}</strong>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-icon status-icon">●</div>
+        <div>
+          <span>Timer Status</span>
+          <strong>{{ timerStatus | titlecase }}</strong>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>

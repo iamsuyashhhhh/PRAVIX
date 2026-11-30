@@ -1,0 +1,70 @@
+
+<div class="accept-page">
+  <div class="accept-card">
+
+    <div class="brand">
+      <h1>PRAVIX</h1>
+      <span>Every project, moving forward.</span>
+    </div>
+
+    <div class="heading">
+      <h2>Accept Your Invitation</h2>
+      <p>Create your password to activate your employee account.</p>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+      <p>Redirecting you to login...</p>
+    </div>
+
+    <form
+      *ngIf="!successMessage"
+      (ngSubmit)="acceptInvitation()"
+    >
+      <div class="form-group">
+        <label for="password">Create Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="password"
+          placeholder="Enter your password"
+          minlength="8"
+          autocomplete="new-password"
+          required
+        />
+        <small>Minimum 8 characters.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          id="confirmPassword"
+          type="password"
+          name="confirmPassword"
+          [(ngModel)]="confirmPassword"
+          placeholder="Confirm your password"
+          autocomplete="new-password"
+          required
+        />
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="loading || !token"
+      >
+        {{ loading ? 'Activating Account...' : 'Accept Invitation' }}
+      </button>
+    </form>
+
+    <p class="footer-text">
+      Already have an account?
+      <a routerLink="/login">Sign in</a>
+    </p>
+
+  </div>
+</div>

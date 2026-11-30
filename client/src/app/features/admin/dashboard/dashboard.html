@@ -1,0 +1,152 @@
+
+<div class="dashboard-page">
+  <header class="dashboard-header">
+    <div>
+      <span class="eyebrow">WORKSPACE OVERVIEW</span>
+      <h1>Dashboard</h1>
+      <p>Welcome back! Here's what's happening with your projects.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadDashboard()">
+      ↻ Refresh
+    </button>
+  </header>
+
+  <div *ngIf="loading && !dashboard" class="loading-state">
+  Loadng dashboard data...
+</div>
+
+  <div *ngIf="errorMessage" class="error-state">
+    {{ errorMessage }}
+    <button (click)="loadDashboard()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="dashboard as data">
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-icon employees">E</div>
+        <span>Total Employees</span>
+        <h2>{{ data.overview.totalEmployees }}</h2>
+        <small>Active team members</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon projects">P</div>
+        <span>Total Projects</span>
+        <h2>{{ data.overview.totalProjects }}</h2>
+        <small>Projects in workspace</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon tasks">T</div>
+        <span>Total Tasks</span>
+        <h2>{{ data.overview.totalTasks }}</h2>
+        <small>{{ data.overview.pendingTasks }} pending tasks</small>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon completed">✓</div>
+        <span>Completed Tasks</span>
+        <h2>{{ data.overview.completedTasks }}</h2>
+        <small>{{ getCompletionPercentage() }}% completion rate</small>
+      </article>
+    </section>
+
+    <section class="financial-grid">
+      <article class="financial-card">
+        <span>Total Working Hours</span>
+        <h2>{{ data.timeTracking.totalHours }} <small>hrs</small></h2>
+        <p>Across {{ data.timeTracking.totalSessions }} sessions</p>
+      </article>
+
+      <article class="financial-card">
+        <span>Total Project Cost</span>
+        <h2>₹{{ data.timeTracking.totalCost | number:'1.2-2' }}</h2>
+        <p>Based on actual tracked working hours</p>
+      </article>
+    </section>
+
+    <section class="content-section">
+      <div class="section-heading">
+        <div>
+          <h2>Employee Performance</h2>
+          <p>Task completion and working hour breakdown</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Department</th>
+              <th>Total Tasks</th>
+              <th>Completed</th>
+              <th>Working Hours</th>
+              <th>Total Cost</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let employee of data.employeePerformance">
+              <td class="employee-name">
+                {{ employee.employeeName }}
+                <small *ngIf="employee.employeeId">
+                  {{ employee.employeeId }}
+                </small>
+              </td>
+              <td>{{ employee.department || '—' }}</td>
+              <td>{{ employee.totalTasks }}</td>
+              <td>{{ employee.completedTasks }}</td>
+              <td>{{ employee.totalHours }} hrs</td>
+              <td>₹{{ employee.totalCost | number:'1.2-2' }}</td>
+            </tr>
+
+            <tr *ngIf="data.employeePerformance.length === 0">
+              <td colspan="6" class="empty-state">No employee data available.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="section-heading">
+        <div>
+          <h2>Project Cost Breakdown</h2>
+          <p>Actual employee working costs by project</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Project ID</th>
+              <th>Project Name</th>
+              <th>Working Hours</th>
+              <th>Sessions</th>
+              <th>Total Cost</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let project of data.projectCosts">
+              <td>{{ project.projectId }}</td>
+              <td class="project-name">{{ project.projectName }}</td>
+              <td>{{ project.totalHours }} hrs</td>
+              <td>{{ project.totalSessions }}</td>
+              <td>₹{{ project.totalCost | number:'1.2-2' }}</td>
+            </tr>
+
+            <tr *ngIf="data.projectCosts.length === 0">
+              <td colspan="5" class="empty-state">No project cost data available.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </ng-container>
+</div>

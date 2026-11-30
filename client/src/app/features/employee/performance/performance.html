@@ -1,0 +1,225 @@
+
+<div class="performance-page">
+  <div class="page-header">
+    <div>
+      <h1>My Performance</h1>
+      <p>Track your productivity, task completion and project progress.</p>
+    </div>
+
+    <button
+      class="refresh-btn"
+      (click)="loadPerformance()"
+      [disabled]="loading">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    Loading your performance data...
+  </div>
+
+  <div *ngIf="errorMessage && !loading" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <ng-container *ngIf="!loading && dashboard">
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon projects-icon">▦</div>
+        <div class="stat-content">
+          <span>Total Projects</span>
+          <strong>{{ totalProjects }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon tasks-icon">☑</div>
+        <div class="stat-content">
+          <span>Total Tasks</span>
+          <strong>{{ totalTasks }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon completed-icon">✓</div>
+        <div class="stat-content">
+          <span>Completed Tasks</span>
+          <strong>{{ completedTasks }}</strong>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon hours-icon">◷</div>
+        <div class="stat-content">
+          <span>Tracked Hours</span>
+          <strong>{{ formatHours(totalHours) }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="performance-grid">
+      <div class="panel completion-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Task Completion</h2>
+            <p>Your overall task completion rate</p>
+          </div>
+        </div>
+
+        <div class="completion-content">
+          <div class="completion-circle"
+               [style.--completion]="completionPercentage + '%'">
+            <div class="circle-inner">
+              <strong>{{ completionPercentage }}%</strong>
+              <span>Completed</span>
+            </div>
+          </div>
+
+          <div class="completion-breakdown">
+            <div class="breakdown-item">
+              <span class="legend-dot completed-dot"></span>
+              <div>
+                <span>Completed</span>
+                <strong>{{ completedTasks }}</strong>
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <span class="legend-dot pending-dot"></span>
+              <div>
+                <span>Pending</span>
+                <strong>{{ pendingTasks }}</strong>
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <span class="legend-dot total-dot"></span>
+              <div>
+                <span>Total Tasks</span>
+                <strong>{{ totalTasks }}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel activity-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Work Activity</h2>
+            <p>Your recorded working time</p>
+          </div>
+        </div>
+
+        <div class="activity-content">
+          <div class="activity-metric">
+            <span class="activity-icon">◷</span>
+            <div>
+              <span>Total Working Hours</span>
+              <strong>{{ formatHours(totalHours) }}</strong>
+            </div>
+          </div>
+
+          <div class="activity-metric">
+            <span class="activity-icon sessions-icon">▤</span>
+            <div>
+              <span>Completed Sessions</span>
+              <strong>{{ totalSessions }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel projects-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Project Performance</h2>
+          <p>Progress across your assigned projects</p>
+        </div>
+        <span class="count-label">{{ projects.length }} Projects</span>
+      </div>
+
+      <div *ngIf="projects.length === 0" class="empty-state">
+        No assigned projects available.
+      </div>
+
+      <div class="project-list" *ngIf="projects.length > 0">
+        <div class="project-item" *ngFor="let project of projects">
+          <div class="project-top">
+            <div>
+              <h3>{{ project.name }}</h3>
+              <span>{{ project.projectId || 'Assigned Project' }}</span>
+            </div>
+
+            <span class="project-status"
+                  [ngClass]="getStatusClass(project.status)">
+              {{ project.status }}
+            </span>
+          </div>
+
+          <div class="progress-info">
+            <span>Project Progress</span>
+            <strong>{{ project.progress || 0 }}%</strong>
+          </div>
+
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              [style.width.%]="project.progress || 0">
+            </div>
+          </div>
+
+          <div class="project-bottom">
+            <span>Deadline: {{ formatDate(project.deadline) }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel recent-tasks-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Recent Task Activity</h2>
+          <p>Your recently assigned and updated tasks</p>
+        </div>
+        <span class="count-label">{{ recentTasks.length }} Tasks</span>
+      </div>
+
+      <div *ngIf="recentTasks.length === 0" class="empty-state">
+        No recent task activity available.
+      </div>
+
+      <div class="task-list" *ngIf="recentTasks.length > 0">
+        <div class="task-item" *ngFor="let task of recentTasks">
+          <div class="task-main">
+            <div class="task-indicator"
+                 [ngClass]="getStatusClass(task.status)">
+            </div>
+
+            <div class="task-information">
+              <h3>{{ task.title }}</h3>
+              <span>{{ task.project?.name || 'Project unavailable' }}</span>
+            </div>
+          </div>
+
+          <div class="task-meta">
+            <span class="priority-badge"
+                  [ngClass]="getPriorityClass(task.priority)">
+              {{ task.priority }}
+            </span>
+
+            <span class="task-status"
+                  [ngClass]="getStatusClass(task.status)">
+              {{ task.status }}
+            </span>
+
+            <span class="task-date">
+              {{ formatDate(task.dueDate) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>

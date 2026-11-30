@@ -1,0 +1,106 @@
+
+<div class="admin-layout">
+
+  <div
+    class="sidebar-overlay"
+    *ngIf="sidebarOpen"
+    (click)="closeSidebar()">
+  </div>
+
+  <aside class="sidebar" [class.sidebar-open]="sidebarOpen">
+
+    <div class="brand">
+      <div class="brand-icon">P</div>
+      <div class="brand-name">
+        <h2>PRAVIX</h2>
+        <span>PROJECT MANAGEMENT</span>
+      </div>
+      <button class="mobile-close" (click)="closeSidebar()">×</button>
+    </div>
+
+    <div class="navigation">
+      <span class="nav-heading">WORKSPACE</span>
+
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeSidebar()">
+        <span class="nav-icon">▦</span>
+        Dashboard
+      </a>
+
+      <a routerLink="/admin/projects" routerLinkActive="active" (click)="closeSidebar()">
+        <span class="nav-icon">▣</span>
+        Projects
+      </a>
+
+      <a routerLink="/admin/tasks" routerLinkActive="active" (click)="closeSidebar()">
+        <span class="nav-icon">☷</span>
+        Tasks
+      </a>
+
+      <a routerLink="/admin/employees" routerLinkActive="active" (click)="closeSidebar()">
+        <span class="nav-icon">♙</span>
+        Employees
+      </a>
+
+      <span class="nav-heading management-heading">MANAGEMENT</span>
+
+      <a routerLink="/admin/time-tracking" routerLinkActive="active" (click)="closeSidebar()">
+        <span class="nav-icon">◷</span>
+        Time Tracking
+      </a>
+
+      <a routerLink="/admin/project-costs" routerLinkActive="active" (click)="closeSidebar()">
+        <span class="nav-icon">₹</span>
+        Project Costs
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-user">
+        <div class="user-avatar">
+          {{ currentUser?.name?.charAt(0) || 'A' }}
+        </div>
+        <div class="user-details">
+          <strong>{{ currentUser?.name || 'Administrator' }}</strong>
+          <span>Administrator</span>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <main class="main-area">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" (click)="toggleSidebar()">☰</button>
+        <span class="breadcrumb">Workspace / <strong>Admin</strong></span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="profile-info">
+          <div class="profile-avatar">
+            {{ currentUser?.name?.charAt(0) || 'A' }}
+          </div>
+          <div class="profile-text">
+            <strong>{{ currentUser?.name || 'Administrator' }}</strong>
+            <span>Admin Account</span>
+          </div>
+        </div>
+
+        <button class="logout-btn" (click)="logout()">
+          ↪ Logout
+        </button>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+
+  </main>
+
+</div>

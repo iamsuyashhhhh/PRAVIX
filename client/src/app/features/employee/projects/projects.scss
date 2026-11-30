@@ -1,0 +1,274 @@
+
+.projects-container {
+  max-width: 1500px;
+  margin: auto;
+  padding: 30px;
+  color: #17233c;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+
+  h1 {
+    margin: 0;
+    font-size: 26px;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: #929bac;
+    font-size: 13px;
+  }
+}
+
+.refresh-btn {
+  padding: 10px 16px;
+  border: 1px solid #e2e6ee;
+  border-radius: 7px;
+  background: white;
+  color: #315eea;
+  cursor: pointer;
+
+  &:hover {
+    background: #f0f4ff;
+  }
+}
+
+.project-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+
+.summary-card {
+  padding: 20px;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 3px 12px rgba(23, 35, 60, 0.03);
+
+  span,
+  strong {
+    display: block;
+  }
+
+  span {
+    color: #929bac;
+    font-size: 12px;
+  }
+
+  strong {
+    margin-top: 9px;
+    font-size: 25px;
+  }
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.project-card {
+  padding: 22px;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 3px 12px rgba(23, 35, 60, 0.03);
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(23, 35, 60, 0.07);
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  h2 {
+    margin: 7px 0 0;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+}
+
+.project-id {
+  color: #315eea;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.description {
+  min-height: 40px;
+  margin: 15px 0;
+  color: #7c879a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.status-badge {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #f0f2f6;
+  color: #64748b;
+  font-size: 10px;
+  text-transform: capitalize;
+
+  &.active {
+    background: #eaf0ff;
+    color: #315eea;
+  }
+
+  &.completed {
+    background: #e7f8ef;
+    color: #21965b;
+  }
+
+  &.on-hold {
+    background: #fff3e5;
+    color: #c47a20;
+  }
+
+  &.planning {
+    background: #f1eaff;
+    color: #8254d6;
+  }
+}
+
+.progress-section {
+  margin: 22px 0;
+}
+
+.progress-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 9px;
+
+  span {
+    color: #929bac;
+    font-size: 12px;
+  }
+
+  strong {
+    color: #315eea;
+    font-size: 12px;
+  }
+}
+
+.progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #edf0f5;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #315eea;
+  transition: width 0.3s ease;
+}
+
+.project-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  padding-top: 17px;
+  border-top: 1px solid #edf0f5;
+}
+
+.detail-item {
+  span,
+  strong {
+    display: block;
+  }
+
+  span {
+    margin-bottom: 7px;
+    color: #929bac;
+    font-size: 11px;
+  }
+
+  strong {
+    color: #26334d;
+    font-size: 12px;
+  }
+}
+
+.message-card,
+.empty-state {
+  padding: 35px;
+  border-radius: 10px;
+  background: white;
+  color: #929bac;
+  text-align: center;
+}
+
+.empty-icon {
+  margin-bottom: 12px;
+  color: #315eea;
+  font-size: 35px;
+}
+
+.empty-state {
+  h2 {
+    color: #26334d;
+    font-size: 18px;
+  }
+
+  p {
+    font-size: 13px;
+  }
+}
+
+.error-card {
+  padding: 20px;
+  border: 1px solid #f3d1d1;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #c03939;
+
+  button {
+    padding: 8px 13px;
+    border: none;
+    border-radius: 6px;
+    background: #315eea;
+    color: white;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 900px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .projects-container {
+    padding: 18px;
+  }
+
+  .project-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header {
+    align-items: flex-start;
+  }
+
+  .card-header {
+    flex-direction: column;
+  }
+}

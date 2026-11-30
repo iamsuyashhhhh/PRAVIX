@@ -1,0 +1,310 @@
+
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fb;
+  font-family: Arial, sans-serif;
+  color: #17233c;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  width: 255px;
+  background: #17233c;
+  color: #ffffff;
+}
+
+.brand {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 23px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #315eea;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.brand-name {
+  h2 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: 1.5px;
+  }
+
+  span {
+    display: block;
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+  }
+}
+
+.navigation {
+  flex: 1;
+  padding: 28px 14px;
+  overflow-y: auto;
+
+  .nav-heading {
+    display: block;
+    margin: 0 10px 13px;
+    color: #8794aa;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 13px;
+    margin-bottom: 5px;
+    border-radius: 7px;
+    color: #c4cddd;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+    }
+
+    &.active {
+      background: #315eea;
+      color: #ffffff;
+      font-weight: 600;
+    }
+  }
+
+  .nav-icon {
+    width: 20px;
+    text-align: center;
+    font-size: 17px;
+  }
+
+  .management-heading {
+    margin-top: 32px;
+  }
+}
+
+.sidebar-bottom {
+  padding: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.user-avatar,
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #315eea;
+  color: white;
+  font-weight: 700;
+}
+
+.user-details {
+  min-width: 0;
+
+  strong,
+  span {
+    display: block;
+  }
+
+  strong {
+    overflow: hidden;
+    color: white;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 11px;
+  }
+}
+
+.main-area {
+  width: calc(100% - 255px);
+  min-height: 100vh;
+  margin-left: 255px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  border-bottom: 1px solid #e8ebf1;
+  background: #ffffff;
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.breadcrumb {
+  color: #929bac;
+  font-size: 13px;
+
+  strong {
+    color: #26334d;
+  }
+}
+
+.profile-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-avatar {
+  background: #e9efff;
+  color: #315eea;
+}
+
+.profile-text {
+  strong,
+  span {
+    display: block;
+  }
+
+  strong {
+    color: #26334d;
+    font-size: 12px;
+  }
+
+  span {
+    margin-top: 4px;
+    color: #929bac;
+    font-size: 10px;
+  }
+}
+
+.logout-btn {
+  padding: 9px 13px;
+  border: 1px solid #e2e6ee;
+  border-radius: 7px;
+  background: white;
+  color: #536078;
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #e05252;
+    color: #d93636;
+  }
+}
+
+.page-content {
+  min-height: calc(100vh - 72px);
+}
+
+.menu-toggle,
+.mobile-close,
+.sidebar-overlay {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+
+    &.sidebar-open {
+      transform: translateX(0);
+    }
+  }
+
+  .main-area {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .menu-toggle {
+    display: block;
+    border: none;
+    background: transparent;
+    color: #26334d;
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .mobile-close {
+    display: block;
+    margin-left: auto;
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: block;
+    background: rgba(15, 23, 42, 0.5);
+  }
+}
+
+@media (max-width: 550px) {
+  .topbar {
+    padding: 0 15px;
+  }
+
+  .profile-text {
+    display: none;
+  }
+
+  .logout-btn {
+    padding: 8px;
+  }
+
+  .breadcrumb {
+    font-size: 11px;
+  }
+}

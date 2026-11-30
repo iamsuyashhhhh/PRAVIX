@@ -1,0 +1,268 @@
+
+<div class="time-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">WORKFORCE ANALYTICS</span>
+      <h1>Time Tracking</h1>
+      <p>Monitor employee working hours and recorded time sessions.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
+      ↻ Refresh
+    </button>
+  </header>
+
+  <div class="error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    Loading time tracking data...
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <span>Total Recorded Hours</span>
+        <strong>{{ totalHours | number:'1.2-2' }}</strong>
+        <small>Completed work sessions</small>
+      </article>
+
+      <article class="stat-card">
+        <span>Total Labour Cost</span>
+        <strong>₹{{ totalCost | number:'1.2-2' }}</strong>
+        <small>Based on recorded hours</small>
+      </article>
+
+      <article class="stat-card">
+        <span>Total Sessions</span>
+        <strong>{{ totalSessions }}</strong>
+        <small>Completed sessions</small>
+      </article>
+
+      <article class="stat-card">
+        <span>Running Timers</span>
+        <strong>{{ runningCount }}</strong>
+        <small>Currently active sessions</small>
+      </article>
+
+    </section>
+
+    <section class="session-overview">
+      <div class="section-heading">
+        <div>
+          <h2>Session Overview</h2>
+          <p>Current status of recorded time logs</p>
+        </div>
+      </div>
+
+      <div class="session-cards">
+        <div class="session-card">
+          <span class="session-dot running-dot"></span>
+          <div>
+            <strong>{{ runningCount }}</strong>
+            <small>Running</small>
+          </div>
+        </div>
+
+        <div class="session-card">
+          <span class="session-dot paused-dot"></span>
+          <div>
+            <strong>{{ pausedCount }}</strong>
+            <small>Paused</small>
+          </div>
+        </div>
+
+        <div class="session-card">
+          <span class="session-dot stopped-dot"></span>
+          <div>
+            <strong>{{ stoppedCount }}</strong>
+            <small>Stopped</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="data-section">
+      <div class="section-heading">
+        <div>
+          <h2>Employee Working Summary</h2>
+          <p>Working hours and labour costs by employee</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Department</th>
+              <th>Total Hours</th>
+              <th>Sessions</th>
+              <th>Total Cost</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let employee of employees">
+              <td>
+                <strong>{{ employee.employeeName }}</strong>
+                <small>{{ employee.employeeId }}</small>
+              </td>
+              <td>{{ employee.department || '—' }}</td>
+              <td>{{ employee.totalHours | number:'1.2-2' }} hrs</td>
+              <td>{{ employee.totalSessions }}</td>
+              <td class="cost-value">
+                ₹{{ employee.totalCost | number:'1.2-2' }}
+              </td>
+            </tr>
+
+            <tr *ngIf="employees.length === 0">
+              <td colspan="5" class="empty-state">
+                No completed employee time sessions yet.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="data-section">
+      <div class="section-heading">
+        <div>
+          <h2>Time Log History</h2>
+          <p>All employee time tracking records</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Search employee, project or task..."
+        />
+
+        <select [(ngModel)]="selectedStatus">
+          <option value="all">All Sessions</option>
+          <option value="running">Running</option>
+          <option value="paused">Paused</option>
+          <option value="stopped">Stopped</option>
+        </select>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Project</th>
+              <th>Task</th>
+              <th>Start Time</th>
+              <th>End Time</th>
+              <th>Duration</th>
+              <th>Status</th>
+              <th>Cost</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let log of filteredLogs">
+              <td>
+                <strong>{{ log.employee?.name || 'Unknown' }}</strong>
+                <small>{{ log.employee?.employeeId }}</small>
+              </td>
+
+              <td>{{ log.project?.name || '—' }}</td>
+
+              <td>{{ log.task?.title || '—' }}</td>
+
+              <td>{{ log.startedAt | date:'dd MMM yyyy, h:mm a' }}</td>
+
+              <td>
+                {{ log.endedAt ? (log.endedAt | date:'dd MMM yyyy, h:mm a') : '—' }}
+              </td>
+
+              <td>{{ formatDuration(log.totalSeconds) }}</td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [ngClass]="log.status"
+                >
+                  {{ getStatusLabel(log.status) }}
+                </span>
+              </td>
+
+              <td class="cost-value">
+                {{ log.status === 'stopped' ? ('₹' + (log.totalCost | number:'1.2-2')) : '—' }}
+              </td>
+            </tr>
+
+            <tr *ngIf="filteredLogs.length === 0">
+              <td colspan="8" class="empty-state">
+                No time logs found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="table-footer">
+        Showing {{ filteredLogs.length }} of {{ timeLogs.length }} records
+      </footer>
+    </section>
+
+    <section class="data-section">
+      <div class="section-heading">
+        <div>
+          <h2>Project Working Cost Summary</h2>
+          <p>Actual labour cost grouped by project</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Employees</th>
+              <th>Sessions</th>
+              <th>Total Hours</th>
+              <th>Total Labour Cost</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let project of projects">
+              <td>
+                <strong>{{ project.projectName }}</strong>
+                <small>{{ project.projectId }}</small>
+              </td>
+              <td>{{ project.employeeCount }}</td>
+              <td>{{ project.totalSessions }}</td>
+              <td>{{ project.totalHours | number:'1.2-2' }} hrs</td>
+              <td class="cost-value">
+                ₹{{ project.totalCost | number:'1.2-2' }}
+              </td>
+            </tr>
+
+            <tr *ngIf="projects.length === 0">
+              <td colspan="5" class="empty-state">
+                No completed project time records yet.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </ng-container>
+
+  <footer class="updated-at" *ngIf="lastUpdated">
+    Last refreshed: {{ lastUpdated | date:'dd MMM yyyy, h:mm:ss a' }}
+  </footer>
+
+</div>

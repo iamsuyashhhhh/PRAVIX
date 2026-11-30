@@ -1,0 +1,105 @@
+
+<div class="costs-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">FINANCIAL OVERVIEW</span>
+      <h1>Project Costs</h1>
+      <p>Monitor project-wise working hours and labour expenses.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="refresh()" [disabled]="loading">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    Loading project cost information...
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Total Labour Cost</span>
+        <h2>{{ totalCost | currency:'INR':'symbol':'1.2-2' }}</h2>
+        <small>Recorded project expenses</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Total Working Hours</span>
+        <h2>{{ totalHours | number:'1.2-2' }} hrs</h2>
+        <small>Across all recorded sessions</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Tracked Sessions</span>
+        <h2>{{ totalSessions }}</h2>
+        <small>Completed time-tracking sessions</small>
+      </div>
+
+      <div class="stat-card">
+        <span>Average Cost per Project</span>
+        <h2>{{ averageCostPerProject | currency:'INR':'symbol':'1.2-2' }}</h2>
+        <small>Based on projects with recorded costs</small>
+      </div>
+    </div>
+
+    <section class="table-section">
+      <div class="section-header">
+        <div>
+          <h2>Project-wise Cost Breakdown</h2>
+          <p>Labour expenses calculated from recorded working time.</p>
+        </div>
+
+        <input
+          type="text"
+          placeholder="Search project..."
+          [(ngModel)]="searchTerm"
+        />
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Employees</th>
+              <th>Sessions</th>
+              <th>Working Hours</th>
+              <th>Labour Cost</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let project of filteredProjects">
+              <td>
+                <strong>{{ project.projectName }}</strong>
+                <small>{{ project.projectId }}</small>
+              </td>
+
+              <td>{{ project.employeeCount }}</td>
+              <td>{{ project.totalSessions }}</td>
+              <td>{{ project.totalHours | number:'1.2-2' }} hrs</td>
+              <td class="cost-value">
+                {{ project.totalCost | currency:'INR':'symbol':'1.2-2' }}
+              </td>
+            </tr>
+
+            <tr *ngIf="filteredProjects.length === 0">
+              <td colspan="5" class="empty-state">
+                No project cost records found.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="page-footer" *ngIf="lastUpdated">
+      Last updated: {{ lastUpdated | date:'medium' }}
+    </div>
+  </ng-container>
+</div>

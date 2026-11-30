@@ -1,0 +1,105 @@
+
+<div class="projects-container">
+
+  <div class="page-header">
+    <div>
+      <h1>My Projects</h1>
+      <p>View and track the progress of projects assigned to you.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadProjects()">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div class="project-summary">
+  <div class="summary-card">
+    <span>Total Projects</span>
+    <strong>{{ projects.length }}</strong>
+  </div>
+
+  <div class="summary-card">
+    <span>Active Projects</span>
+    <strong>{{ activeProjects }}</strong>
+  </div>
+
+  <div class="summary-card">
+    <span>Completed Projects</span>
+    <strong>{{ completedProjects }}</strong>
+  </div>
+</div>
+
+  <div *ngIf="loading" class="message-card">
+    Loading your projects...
+  </div>
+
+  <div *ngIf="errorMessage && !loading" class="error-card">
+    <p>{{ errorMessage }}</p>
+    <button (click)="loadProjects()">Try Again</button>
+  </div>
+
+  <div *ngIf="!loading && !errorMessage && projects.length === 0"
+       class="empty-state">
+    <div class="empty-icon">▣</div>
+    <h2>No projects assigned</h2>
+    <p>You don't have any projects assigned to you yet.</p>
+  </div>
+
+  <div class="projects-grid" *ngIf="!loading && projects.length > 0">
+
+    <article class="project-card" *ngFor="let project of projects">
+
+      <div class="card-header">
+        <div>
+          <span class="project-id">{{ project.projectId }}</span>
+          <h2>{{ project.name }}</h2>
+        </div>
+
+        <span
+          class="status-badge"
+          [ngClass]="getStatusClass(project.status)">
+          {{ project.status }}
+        </span>
+      </div>
+
+      <p class="description">
+        {{ project.description || 'No project description available.' }}
+      </p>
+
+      <div class="progress-section">
+        <div class="progress-heading">
+          <span>Project Progress</span>
+          <strong>{{ getProgress(project.progress) }}%</strong>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [style.width.%]="getProgress(project.progress)">
+          </div>
+        </div>
+      </div>
+
+      <div class="project-details">
+
+        <div class="detail-item">
+          <span>Start Date</span>
+          <strong>
+            {{ project.startDate ? (project.startDate | date:'mediumDate') : 'Not specified' }}
+          </strong>
+        </div>
+
+        <div class="detail-item">
+          <span>Deadline</span>
+          <strong>
+            {{ project.deadline ? (project.deadline | date:'mediumDate') : 'Not specified' }}
+          </strong>
+        </div>
+
+      </div>
+
+    </article>
+
+  </div>
+
+</div>

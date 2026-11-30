@@ -1,0 +1,385 @@
+
+<div class="projects-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Projects</h1>
+      <p>Manage and monitor all your organization's projects.</p>
+    </div>
+
+    <div class="header-actions">
+      <div class="project-count">
+        {{ projects.length }} Total Projects
+      </div>
+
+      <button
+        type="button"
+        class="create-project-btn"
+        (click)="openCreateProject()"
+      >
+        <span>+</span> Create Project
+      </button>
+    </div>
+  </div>
+
+  <div class="projects-toolbar">
+    <div class="search-box">
+      <span>⌕</span>
+      <input
+        type="text"
+        placeholder="Search projects by name or ID..."
+        [(ngModel)]="searchTerm"
+      />
+    </div>
+
+    <select [(ngModel)]="selectedStatus">
+      <option value="all">All Status</option>
+      <option value="planning">Planning</option>
+      <option value="active">Active</option>
+      <option value="on-hold">On Hold</option>
+      <option value="completed">Completed</option>
+    </select>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">
+    Loading projects...
+  </div>
+
+  <div class="error-state" *ngIf="!loading && errorMessage">
+    {{ errorMessage }}
+    <button type="button" (click)="loadProjects()">Try Again</button>
+  </div>
+
+  <div
+    class="empty-state"
+    *ngIf="!loading && !errorMessage && projects.length === 0"
+  >
+    <div class="empty-icon">▣</div>
+    <h3>No projects yet</h3>
+    <p>Projects created in PRAVIX will appear here.</p>
+  </div>
+
+  <div
+    class="empty-state"
+    *ngIf="!loading && !errorMessage && projects.length > 0 && filteredProjects.length === 0"
+  >
+    <h3>No matching projects</h3>
+    <p>Try changing your search or status filter.</p>
+  </div>
+
+  <div
+    class="projects-table-container"
+    *ngIf="!loading && !errorMessage && filteredProjects.length > 0"
+  >
+    <table class="projects-table">
+      <thead>
+        <tr>
+          <th>PROJECT</th>
+          <th>PROJECT MANAGER</th>
+          <th>TEAM SIZE</th>
+          <th>DEADLINE</th>
+          <th>BUDGET</th>
+          <th>PROGRESS</th>
+          <th>STATUS</th>
+          <th class="actions-heading">ACTIONS</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let project of filteredProjects">
+          <td>
+            <div class="project-name">{{ project.name }}</div>
+            <div class="project-id">{{ project.projectId }}</div>
+          </td>
+
+          <td>{{ project.projectManager?.name || 'Not assigned' }}</td>
+          <td>{{ project.assignedEmployees.length }} Members</td>
+          <td>{{ project.deadline | date:'dd MMM yyyy' }}</td>
+          <td>{{ project.budget | currency:'INR':'symbol':'1.0-0' }}</td>
+
+          <td>
+            <div class="progress-info">
+              <span>{{ project.progress || 0 }}%</span>
+            </div>
+            <div class="progress-track">
+              <div
+                class="progress-fill"
+                [style.width.%]="project.progress || 0"
+              ></div>
+            </div>
+          </td>
+
+          <td>
+            <span class="status-badge" [ngClass]="project.status">
+              {{ getStatusLabel(project.status) }}
+            </span>
+          </td>
+
+          <td class="actions-cell">
+            <button
+              type="button"
+              cdkOverlayOrigin
+              #actionsOrigin="cdkOverlayOrigin"
+              class="actions-trigger"
+              aria-label="Open project actions"
+              title="Project actions"
+              [attr.aria-expanded]="openActionsId === project._id"
+              (click)="toggleActions(project._id)"
+            >
+              <span class="actions-dots" aria-hidden="true">•••</span>
+            </button>
+
+            <ng-template
+              cdkConnectedOverlay
+              [cdkConnectedOverlayOrigin]="actionsOrigin"
+              [cdkConnectedOverlayOpen]="openActionsId === project._id"
+              [cdkConnectedOverlayPositions]="actionMenuPositions"
+              [cdkConnectedOverlayPush]="true"
+              [cdkConnectedOverlayViewportMargin]="12"
+              [cdkConnectedOverlayFlexibleDimensions]="true"
+              [cdkConnectedOverlayGrowAfterOpen]="true"
+              (overlayOutsideClick)="closeActions()"
+              (detach)="closeActions()"
+            >
+              <div class="actions-menu">
+                <button
+                  type="button"
+                  class="menu-item"
+                  (click)="editProject(project)"
+                >
+                  <span class="menu-icon" aria-hidden="true">✎</span>
+                  <span>Edit project</span>
+                </button>
+
+                <div class="menu-divider"></div>
+
+                <button
+                  type="button"
+                  class="menu-item"
+                  (click)="changeProjectStatus(project, 'active')"
+                  [disabled]="project.status === 'active'"
+                >
+                  <span class="menu-icon status-active" aria-hidden="true">●</span>
+                  <span>Mark active</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="menu-item"
+                  (click)="changeProjectStatus(project, 'planning')"
+                  [disabled]="project.status === 'planning'"
+                >
+                  <span class="menu-icon status-planning" aria-hidden="true">◷</span>
+                  <span>Mark pending</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="menu-item"
+                  (click)="changeProjectStatus(project, 'on-hold')"
+                  [disabled]="project.status === 'on-hold'"
+                >
+                  <span class="menu-icon status-hold" aria-hidden="true">Ⅱ</span>
+                  <span>Put on hold</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="menu-item"
+                  (click)="changeProjectStatus(project, 'completed')"
+                  [disabled]="project.status === 'completed'"
+                >
+                  <span class="menu-icon status-completed" aria-hidden="true">✓</span>
+                  <span>Mark complete</span>
+                </button>
+
+                <div class="menu-divider"></div>
+
+                <button
+                  type="button"
+                  class="menu-item delete-action"
+                  (click)="deleteProject(project)"
+                >
+                  <span class="menu-icon" aria-hidden="true">⌫</span>
+                  <span>Delete project</span>
+                </button>
+              </div>
+            </ng-template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div
+  class="modal-overlay"
+  *ngIf="showCreateProject"
+  (click)="closeCreateProject()"
+>
+  <div class="project-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h2>{{ editingProjectId ? 'Edit Project' : 'Create New Project' }}</h2>
+        <p>Set up a project and assign your team members.</p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="Close modal"
+        (click)="closeCreateProject()"
+      >
+        ×
+      </button>
+    </div>
+
+    <form (ngSubmit)="submitProject()" novalidate>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Project Name <span>*</span></label>
+          <input
+            type="text"
+            name="name"
+            [(ngModel)]="projectForm.name"
+            placeholder="e.g. Website Development"
+            required
+            maxlength="100"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Project Description <span>*</span></label>
+          <textarea
+            name="description"
+            [(ngModel)]="projectForm.description"
+            placeholder="Describe the project objectives and scope..."
+            rows="3"
+            required
+            maxlength="1000"
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Date <span>*</span></label>
+            <input
+              type="date"
+              name="startDate"
+              [(ngModel)]="projectForm.startDate"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Deadline <span>*</span></label>
+            <input
+              type="date"
+              name="deadline"
+              [(ngModel)]="projectForm.deadline"
+              [min]="projectForm.startDate || null"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Project Budget (₹) <span>*</span></label>
+          <input
+            type="number"
+            name="budget"
+            [(ngModel)]="projectForm.budget"
+            placeholder="Enter project budget"
+            min="0"
+            step="0.01"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Assign Employees</label>
+
+          <div class="employee-loading" *ngIf="employeesLoading">
+            Loading employees...
+          </div>
+
+          <div
+            class="employee-empty"
+            *ngIf="!employeesLoading && employees.length === 0"
+          >
+            No active employees available.
+          </div>
+
+          <div
+            class="employee-selection"
+            *ngIf="!employeesLoading && employees.length > 0"
+          >
+            <label
+              class="employee-option"
+              *ngFor="let employee of employees"
+            >
+              <input
+                type="checkbox"
+                [checked]="isEmployeeSelected(employee._id)"
+                (change)="toggleEmployee(employee._id)"
+              />
+
+              <div class="employee-option-details">
+                <strong>{{ employee.name }}</strong>
+                <span>
+                  {{ employee.employeeId || employee.email }}
+                  <ng-container *ngIf="employee.department">
+                    · {{ employee.department }}
+                  </ng-container>
+                </span>
+              </div>
+            </label>
+          </div>
+
+          <small>Select the employees who will work on this project.</small>
+        </div>
+
+        <div class="form-group">
+          <label>Project Manager</label>
+          <select
+            name="projectManager"
+            [(ngModel)]="projectForm.projectManager"
+          >
+            <option value="">Select project manager (optional)</option>
+            <option
+              *ngFor="let employee of selectedEmployees"
+              [value]="employee._id"
+            >
+              {{ employee.name }}
+              ({{ employee.employeeId || employee.email }})
+            </option>
+          </select>
+          <small>Only assigned employees can be selected as project manager.</small>
+        </div>
+
+        <div class="form-error" *ngIf="formError">
+          {{ formError }}
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="submitting"
+          (click)="closeCreateProject()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="submit-project-btn"
+          [disabled]="submitting"
+        >
+          {{ submitting ? 'Saving...' : (editingProjectId ? 'Save Changes' : 'Create Project') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

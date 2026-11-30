@@ -1,0 +1,294 @@
+
+<div class="employees-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">WORKFORCE MANAGEMENT</span>
+      <h1>Employees</h1>
+      <p>Manage your team, employee accounts and hourly rates.</p>
+    </div>
+
+    <button class="primary-btn" (click)="openInviteModal()">
+      + Invite Employee
+    </button>
+  </header>
+
+  <div class="message success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="message error-message" *ngIf="errorMessage && !modalMode">
+    {{ errorMessage }}
+  </div>
+
+  <section class="employee-stats">
+    <article class="stat-card">
+      <span>Total Employees</span>
+      <strong>{{ employees.length }}</strong>
+      <small>Registered team members</small>
+    </article>
+
+    <article class="stat-card">
+      <span>Active Employees</span>
+      <strong>{{ activeCount }}</strong>
+      <small>Currently active accounts</small>
+    </article>
+
+    <article class="stat-card">
+      <span>Inactive Employees</span>
+      <strong>{{ inactiveCount }}</strong>
+      <small>Deactivated accounts</small>
+    </article>
+  </section>
+
+  <section class="employee-content">
+    <div class="toolbar">
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search by name, email, ID or department..."
+      />
+
+      <select [(ngModel)]="selectedStatus">
+        <option value="all">All Employees</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">
+      Loading employees...
+    </div>
+
+    <div class="table-wrapper" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Employee ID</th>
+            <th>Department</th>
+            <th>Hourly Rate</th>
+            <th>Account Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let employee of filteredEmployees">
+            <td>
+              <div class="employee-info">
+                <div class="employee-avatar">
+                  {{ employee.name.charAt(0).toUpperCase() }}
+                </div>
+                <div>
+                  <strong>{{ employee.name }}</strong>
+                  <small>{{ employee.email }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>{{ employee.employeeId }}</td>
+            <td>{{ employee.department || '—' }}</td>
+
+            <td>
+              ₹{{ employee.hourlyRate || 0 | number:'1.2-2' }}/hr
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.active]="employee.isActive"
+                [class.inactive]="!employee.isActive"
+              >
+                {{ employee.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+
+            <td>
+              <div class="action-buttons">
+                <button class="action-btn" (click)="openEditModal(employee)">
+                  Edit
+                </button>
+
+                <button class="action-btn" (click)="openRateModal(employee)">
+                  Rate
+                </button>
+
+                <button
+                  class="action-btn"
+                  [class.activate]="!employee.isActive"
+                  [class.deactivate]="employee.isActive"
+                  (click)="toggleStatus(employee)"
+                >
+                  {{ employee.isActive ? 'Deactivate' : 'Activate' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredEmployees.length === 0">
+            <td colspan="6" class="empty-state">
+              No employees found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer" *ngIf="!loading">
+      Showing {{ filteredEmployees.length }} of {{ employees.length }} employees
+    </footer>
+  </section>
+</div>
+
+<div class="modal-backdrop" *ngIf="modalMode" (click)="closeModal()">
+  <section class="employee-modal" (click)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <div>
+        <h2>
+          {{
+            modalMode === 'invite'
+              ? 'Invite Employee'
+              : modalMode === 'edit'
+                ? 'Edit Employee'
+                : 'Update Hourly Rate'
+          }}
+        </h2>
+        <p>
+          {{
+            modalMode === 'invite'
+              ? 'Send an invitation to join PRAVIX.'
+              : modalMode === 'edit'
+                ? 'Update employee information.'
+                : 'Set the employee hourly rate.'
+          }}
+        </p>
+      </div>
+
+      <button type="button" class="close-btn" (click)="closeModal()">×</button>
+    </header>
+
+    <form (ngSubmit)="submitForm()">
+      <div class="modal-body">
+
+        <ng-container *ngIf="modalMode === 'invite'">
+          <div class="form-group">
+            <label>Employee Name *</label>
+            <input
+              type="text"
+              name="name"
+              [(ngModel)]="form.name"
+              placeholder="Enter employee's full name"
+              minlength="2"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="form.email"
+              placeholder="employee@company.com"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Department *</label>
+            <input
+              type="text"
+              name="department"
+              [(ngModel)]="form.department"
+              placeholder="e.g. Engineering"
+              required
+            />
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="modalMode === 'edit'">
+          <div class="form-group">
+            <label>Employee Name *</label>
+            <input
+              type="text"
+              name="name"
+              [(ngModel)]="form.name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Department *</label>
+            <input
+              type="text"
+              name="department"
+              [(ngModel)]="form.department"
+              required
+            />
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="modalMode === 'rate'">
+          <div class="form-group">
+            <label>Hourly Rate (₹) *</label>
+            <input
+              type="number"
+              name="hourlyRate"
+              min="0"
+              step="0.01"
+              [(ngModel)]="form.hourlyRate"
+              required
+            />
+          </div>
+        </ng-container>
+
+        <div class="form-error" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+        <div class="invitation-result" *ngIf="invitationLink">
+          <strong>Invitation created successfully</strong>
+          <p>Share this link with the employee:</p>
+          <input [value]="invitationLink" readonly />
+
+          <button
+            type="button"
+            class="secondary-btn"
+            (click)="copyInvitationLink()"
+          >
+            Copy invitation link
+          </button>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="closeModal()"
+          [disabled]="submitting"
+        >
+          Close
+        </button>
+
+        <button
+          type="submit"
+          class="primary-btn"
+          [disabled]="submitting || (modalMode === 'invite' && !!invitationLink)"
+        >
+          {{
+            submitting
+              ? 'Saving...'
+              : modalMode === 'invite'
+                ? 'Create Invitation'
+                : modalMode === 'edit'
+                  ? 'Save Changes'
+                  : 'Update Rate'
+          }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>

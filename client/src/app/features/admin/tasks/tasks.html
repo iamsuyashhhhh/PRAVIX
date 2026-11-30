@@ -1,0 +1,294 @@
+
+<div class="tasks-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">WORKSPACE MANAGEMENT</span>
+      <h1>Task Management</h1>
+      <p>Create, assign and monitor tasks across all projects.</p>
+    </div>
+
+    <button class="primary-btn" (click)="openCreateModal()">
+      <span>+</span> Create Task
+    </button>
+  </header>
+
+  <div class="message success-message" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+
+  <div class="message error-message" *ngIf="errorMessage">
+    {{ errorMessage }}
+  </div>
+
+  <section class="task-stats">
+    <article class="stat-card">
+      <span>Total Tasks</span>
+      <strong>{{ tasks.length }}</strong>
+      <small>Across all projects</small>
+    </article>
+
+    <article class="stat-card">
+  <span>To Do</span>
+  <strong>{{ todoCount }}</strong>
+  <small>Awaiting work</small>
+</article>
+
+    <article class="stat-card">
+      <span>In Progress</span>
+      <strong>{{ inProgressCount }}</strong>
+      <small>Currently being worked on</small>
+    </article>
+
+    <article class="stat-card">
+      <span>Completed</span>
+      <strong>{{ completedCount }}</strong>
+      <small>{{ tasks.length ? (completedCount / tasks.length * 100 | number:'1.0-0') : 0 }}% completion rate</small>
+    </article>
+  </section>
+
+  <section class="task-content">
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span>⌕</span>
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Search tasks, projects or employees..."
+        />
+      </div>
+
+      <select [(ngModel)]="selectedStatus">
+        <option value="all">All Statuses</option>
+        <option value="todo">To Do</option>
+        <option value="in-progress">In Progress</option>
+        <option value="review">In Review</option>
+        <option value="completed">Completed</option>
+      </select>
+
+      <select [(ngModel)]="selectedPriority">
+        <option value="all">All Priorities</option>
+        <option value="urgent">Urgent</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </div>
+
+    <div *ngIf="loading" class="empty-state">
+      Loading tasks...
+    </div>
+
+    <div class="table-wrapper" *ngIf="!loading">
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Project</th>
+            <th>Assigned To</th>
+            <th>Priority</th>
+            <th>Due Date</th>
+            <th>Estimated Hours</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let task of filteredTasks">
+
+            <td class="task-title">
+              <strong>{{ task.title }}</strong>
+              <small>{{ task.taskId }}</small>
+            </td>
+
+            <td>
+              <span class="project-name">{{ task.project.name || '—' }}</span>
+              <small class="secondary-text">{{ task.project.projectId }}</small>
+            </td>
+
+            <td>
+              <span class="assignee">{{ task.assignedTo.name || 'Unassigned' }}</span>
+            </td>
+
+            <td>
+              <span class="priority-badge" [ngClass]="task.priority">
+                {{ getPriorityLabel(task.priority) }}
+              </span>
+            </td>
+
+            <td>
+              {{ task.dueDate ? (task.dueDate | date:'dd MMM yyyy') : '—' }}
+            </td>
+
+            <td>{{ task.estimatedHours }} hrs</td>
+
+            <td>
+              <select
+                class="status-select"
+                [ngClass]="task.status"
+                [ngModel]="task.status"
+                [disabled]="updatingTaskId === task._id"
+                (ngModelChange)="updateStatus(task, $event)"
+              >
+                <option value="todo">To Do</option>
+                <option value="in-progress">In Progress</option>
+                <option value="review">In Review</option>
+                <option value="completed">Completed</option>
+              </select>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="filteredTasks.length === 0">
+            <td colspan="7" class="empty-state">
+              No tasks match your search or filters.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="table-footer" *ngIf="!loading">
+      Showing {{ filteredTasks.length }} of {{ tasks.length }} tasks
+    </footer>
+
+  </section>
+
+</div>
+
+<div class="modal-backdrop" *ngIf="showCreateModal" (click)="closeCreateModal()">
+  <section class="task-modal" (click)="$event.stopPropagation()">
+
+    <header class="modal-header">
+      <div>
+        <h2>Create New Task</h2>
+        <p>Add a task and assign it to a project employee.</p>
+      </div>
+
+      <button class="close-btn" (click)="closeCreateModal()">×</button>
+    </header>
+
+    <form (ngSubmit)="createTask()">
+
+      <div class="modal-body">
+
+        <div class="form-group">
+          <label>Task Title *</label>
+          <input
+            type="text"
+            name="title"
+            [(ngModel)]="taskForm.title"
+            placeholder="e.g. Develop authentication module"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Description</label>
+          <textarea
+            name="description"
+            [(ngModel)]="taskForm.description"
+            rows="3"
+            placeholder="Describe the task..."
+          ></textarea>
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label>Project *</label>
+            <select
+              name="projectId"
+              [(ngModel)]="taskForm.projectId"
+              required
+            >
+              <option value="">Select project</option>
+              <option *ngFor="let project of projects" [value]="project._id">
+                {{ project.projectId }} — {{ project.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Assign Employee *</label>
+            <select
+              name="assignedTo"
+              [(ngModel)]="taskForm.assignedTo"
+              required
+            >
+              <option value="">Select employee</option>
+              <option *ngFor="let employee of employees" [value]="employee._id">
+                {{ employee.name }} ({{ employee.employeeId }})
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label>Priority</label>
+            <select name="priority" [(ngModel)]="taskForm.priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Due Date</label>
+            <input
+              type="date"
+              name="dueDate"
+              [(ngModel)]="taskForm.dueDate"
+            />
+          </div>
+
+        </div>
+
+        <div class="form-group">
+          <label>Estimated Hours</label>
+          <input
+            type="number"
+            name="estimatedHours"
+            min="0"
+            step="0.5"
+            [(ngModel)]="taskForm.estimatedHours"
+          />
+        </div>
+
+        <div class="form-error" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+        <div class="form-error" *ngIf="projects.length === 0">
+          No active projects available. Create or activate a project first.
+        </div>
+
+      </div>
+
+      <footer class="modal-footer">
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="closeCreateModal()"
+          [disabled]="submitting"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="primary-btn"
+          [disabled]="submitting || projects.length === 0"
+        >
+          {{ submitting ? 'Creating...' : 'Create Task' }}
+        </button>
+      </footer>
+
+    </form>
+  </section>
+</div>

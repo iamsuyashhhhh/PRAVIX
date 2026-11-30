@@ -1,0 +1,186 @@
+<div class="dashboard-container">
+
+  <div class="page-header">
+    <div>
+      <h1>My Dashboard</h1>
+      <p>Here's an overview of your work and progress.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="loadDashboard()">
+      ↻ Refresh
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="message-card">
+    Loading your dashboard...
+  </div>
+
+  <div *ngIf="errorMessage && !loading" class="error-card">
+    <p>{{ errorMessage }}</p>
+    <button (click)="loadDashboard()">Try Again</button>
+  </div>
+
+  <ng-container *ngIf="dashboard && !loading">
+
+    <!-- Overview cards -->
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-icon blue">▣</div>
+        <div>
+          <span class="stat-label">My Projects</span>
+          <h2>{{ dashboard.overview.totalProjects }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">☷</div>
+        <div>
+          <span class="stat-label">Total Tasks</span>
+          <h2>{{ dashboard.overview.totalTasks }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">✓</div>
+        <div>
+          <span class="stat-label">Completed Tasks</span>
+          <h2>{{ dashboard.overview.completedTasks }}</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">◷</div>
+        <div>
+          <span class="stat-label">Pending Tasks</span>
+          <h2>{{ dashboard.overview.pendingTasks }}</h2>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Time tracking -->
+    <section class="time-summary">
+      <div class="section-heading">
+        <h2>Time Tracking Summary</h2>
+        <span>Your recorded working time</span>
+      </div>
+
+      <div class="time-summary-grid">
+        <div>
+          <span>Total Hours</span>
+          <strong>{{ formatHours(dashboard.timeTracking.totalHours) }}</strong>
+        </div>
+
+        <div>
+          <span>Total Sessions</span>
+          <strong>{{ dashboard.timeTracking.totalSessions }}</strong>
+        </div>
+
+        <div>
+          <span>Current Timer</span>
+          <strong>
+            {{ dashboard.currentTimer ? 'Running' : 'Not running' }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="current-timer" *ngIf="dashboard.currentTimer">
+        <div>
+          <span class="live-indicator"></span>
+          <strong>Active work session</strong>
+        </div>
+
+        <p>
+          Project:
+          {{ dashboard.currentTimer.project?.name || 'Project unavailable' }}
+        </p>
+
+        <p>
+          Task:
+          {{ dashboard.currentTimer.task?.title || 'Task unavailable' }}
+        </p>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="content-section">
+      <div class="section-heading">
+        <h2>My Projects</h2>
+        <span>{{ dashboard.projects.length }} assigned</span>
+      </div>
+
+      <div *ngIf="dashboard.projects.length === 0" class="empty-state">
+        No projects have been assigned to you yet.
+      </div>
+
+      <div class="project-grid">
+        <div class="project-card" *ngFor="let project of dashboard.projects">
+
+          <div class="project-top">
+            <h3>{{ project.name }}</h3>
+            <span class="status-badge" [ngClass]="getStatusClass(project.status)">
+              {{ project.status }}
+            </span>
+          </div>
+
+          <div class="progress-info">
+            <span>Project Progress</span>
+            <strong>{{ project.progress || 0 }}%</strong>
+          </div>
+
+          <div class="progress-track">
+            <div
+              class="progress-fill"
+              [style.width.%]="project.progress || 0">
+            </div>
+          </div>
+
+          <p class="deadline" *ngIf="project.deadline">
+            Deadline: {{ project.deadline | date:'mediumDate' }}
+          </p>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent tasks -->
+    <section class="content-section">
+      <div class="section-heading">
+        <h2>Recent Tasks</h2>
+        <span>Latest assigned tasks</span>
+      </div>
+
+      <div *ngIf="dashboard.recentTasks.length === 0" class="empty-state">
+        No tasks have been assigned to you yet.
+      </div>
+
+      <div class="task-list" *ngIf="dashboard.recentTasks.length > 0">
+
+        <div class="task-row" *ngFor="let task of dashboard.recentTasks">
+
+          <div class="task-main">
+            <strong>{{ task.title }}</strong>
+            <span>{{ task.project?.name || 'No project' }}</span>
+          </div>
+
+          <span class="priority-badge" [ngClass]="getStatusClass(task.priority)">
+            {{ task.priority }}
+          </span>
+
+          <span class="status-badge" [ngClass]="getStatusClass(task.status)">
+            {{ task.status }}
+          </span>
+
+          <span class="task-date" *ngIf="task.dueDate">
+            {{ task.dueDate | date:'mediumDate' }}
+          </span>
+
+        </div>
+
+      </div>
+    </section>
+
+  </ng-container>
+
+</div>
